@@ -1,60 +1,75 @@
-import { useState } from 'react'
-import { useCart } from '../context/CartContext'
-import { useNavigate } from 'react-router-dom'
-import toast from 'react-hot-toast'
+import { useState } from "react";
+import { useCart } from "../context/CartContext";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 export default function Checkout() {
-  const { cart, cartTotal, clearCart } = useCart()
-  const navigate = useNavigate()
+  const { cart, cartTotal, clearCart, loading } = useCart();
+  const navigate = useNavigate();
 
   const [form, setForm] = useState({
-    firstName: '',
-    companyName: '',
-    streetAddress: '',
-    apartment: '',
-    townCity: '',
-    phoneNumber: '',
-    emailAddress: '',
+    firstName: "",
+    companyName: "",
+    streetAddress: "",
+    apartment: "",
+    townCity: "",
+    phoneNumber: "",
+    emailAddress: "",
     saveInfo: false,
-    paymentMethod: 'cash',
-    coupon: '',
-  })
+    paymentMethod: "cash",
+    coupon: "",
+  });
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target
-    setForm(prev => ({
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }))
-  }
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
 
   const handlePlaceOrder = () => {
-    if (!form.firstName || !form.streetAddress || !form.townCity || !form.phoneNumber || !form.emailAddress) {
-      toast.error('Please fill in all required fields')
-      return
+    if (
+      !form.firstName ||
+      !form.streetAddress ||
+      !form.townCity ||
+      !form.phoneNumber ||
+      !form.emailAddress
+    ) {
+      toast.error("Please fill in all required fields");
+      return;
     }
-    toast.success('Order placed successfully! 🎉')
-    clearCart()
-    navigate('/')
+    toast.success("Order placed successfully! 🎉");
+    clearCart();
+    navigate("/");
+  };
+  
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-20 text-center text-gray-400">
+        Loading checkout...
+      </div>
+    );
   }
-
+  // Find this:
   if (cart.length === 0) {
     return (
       <div className="max-w-7xl mx-auto px-6 py-20 text-center">
-        <p className="text-2xl font-medium text-gray-400 mb-4">No items to checkout</p>
+        <p className="text-2xl font-medium text-gray-400 mb-4">
+          No items to checkout
+        </p>
         <button
-          onClick={() => navigate('/products')}
+          onClick={() => navigate("/products")}
           className="bg-red-500 text-white px-8 py-3 rounded hover:bg-red-600 transition text-sm"
         >
           Continue Shopping
         </button>
       </div>
-    )
+    );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-10">
-
       {/* Breadcrumb */}
       <p className="text-sm text-gray-400 mb-8">
         Account &nbsp;/&nbsp; My Account &nbsp;/&nbsp; Products &nbsp;/&nbsp;
@@ -64,10 +79,8 @@ export default function Checkout() {
       <h2 className="text-3xl font-medium mb-10">Billing Details</h2>
 
       <div className="flex flex-col lg:flex-row gap-12">
-
         {/* LEFT — Billing form */}
         <div className="flex-1 flex flex-col gap-5">
-
           {/* First Name */}
           <div>
             <label className="text-sm font-medium mb-1 block">
@@ -84,7 +97,9 @@ export default function Checkout() {
 
           {/* Company Name */}
           <div>
-            <label className="text-sm font-medium mb-1 block">Company Name</label>
+            <label className="text-sm font-medium mb-1 block">
+              Company Name
+            </label>
             <input
               type="text"
               name="companyName"
@@ -173,16 +188,17 @@ export default function Checkout() {
               onChange={handleChange}
               className="w-4 h-4 accent-red-500"
             />
-            <span className="text-sm">Save this information for faster check-out next time</span>
+            <span className="text-sm">
+              Save this information for faster check-out next time
+            </span>
           </label>
         </div>
 
         {/* RIGHT — Order summary */}
         <div className="w-full lg:w-96 flex flex-col gap-4">
-
           {/* Order items */}
           <div className="flex flex-col gap-4">
-            {cart.map(item => (
+            {cart.map((item) => (
               <div key={item.id} className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <img
@@ -201,7 +217,6 @@ export default function Checkout() {
 
           {/* Divider */}
           <div className="border-t border-gray-200 pt-4 flex flex-col gap-3">
-
             {/* Subtotal */}
             <div className="flex justify-between text-sm">
               <span>Subtotal</span>
@@ -225,7 +240,6 @@ export default function Checkout() {
 
           {/* Payment methods */}
           <div className="flex flex-col gap-3 mt-2">
-
             {/* Bank */}
             <label className="flex items-center justify-between cursor-pointer">
               <div className="flex items-center gap-2">
@@ -233,7 +247,7 @@ export default function Checkout() {
                   type="radio"
                   name="paymentMethod"
                   value="bank"
-                  checked={form.paymentMethod === 'bank'}
+                  checked={form.paymentMethod === "bank"}
                   onChange={handleChange}
                   className="accent-red-500"
                 />
@@ -241,10 +255,16 @@ export default function Checkout() {
               </div>
               {/* Card logos */}
               <div className="flex items-center gap-1">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg"
-                  alt="Visa" className="h-5 w-auto" />
-                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg"
-                  alt="Mastercard" className="h-5 w-auto" />
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/0/04/Visa.svg"
+                  alt="Visa"
+                  className="h-5 w-auto"
+                />
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg"
+                  alt="Mastercard"
+                  className="h-5 w-auto"
+                />
               </div>
             </label>
 
@@ -254,7 +274,7 @@ export default function Checkout() {
                 type="radio"
                 name="paymentMethod"
                 value="cash"
-                checked={form.paymentMethod === 'cash'}
+                checked={form.paymentMethod === "cash"}
                 onChange={handleChange}
                 className="accent-red-500"
               />
@@ -286,5 +306,5 @@ export default function Checkout() {
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { getCategories } from '../services/categoryService'
 
 const slides = [
   {
@@ -12,21 +14,64 @@ const slides = [
 ]
 
 export default function Hero() {
-  const [active, setActive] = useState(0)
-  const slide = slides[active]
+  const [active,     setActive]     = useState(0)
+  const [categories, setCategories] = useState([])
+  const [hoveredCat, setHoveredCat] = useState(null)
+  const navigate = useNavigate()
+  const slide    = slides[active]
+
+  useEffect(() => {
+    getCategories()
+      .then(data => setCategories(data))
+      .catch(err => console.error('Categories error:', err))
+  }, [])
+
+  const goToCategory = (catName) => {
+    // encode the category name properly for URL
+    navigate(`/products?category=${encodeURIComponent(catName)}`)
+  }
 
   return (
     <section className="max-w-7xl mx-auto px-6 py-6 flex flex-col md:flex-row gap-4">
 
-      {/* Sidebar categories */}
-      <aside className="hidden lg:block w-48 border-r border-gray-200 pr-4">
-        <ul className="text-sm space-y-3 text-gray-700">
-          {["Woman's Fashion","Men's Fashion","Electronics","Home & Lifestyle",
-            "Medicine","Sports & Outdoor","Baby's & Toys","Groceries & Pets","Health & Beauty"
-          ].map(cat => (
-            <li key={cat} className="flex justify-between items-center cursor-pointer hover:text-red-500">
-              {cat}
-              {["Woman's Fashion","Men's Fashion"].includes(cat) && <span>›</span>}
+      {/* Sidebar */}
+      <aside className="hidden lg:block w-52 border-r border-gray-200 pr-4">
+        <ul className="text-sm space-y-1 text-gray-700">
+          {categories.map(cat => (
+            <li
+              key={cat.id}
+              className="relative"
+              onMouseEnter={() => setHoveredCat(cat.id)}
+              onMouseLeave={() => setHoveredCat(null)}
+            >
+              <div
+                onClick={() => goToCategory(cat.name)}
+                className={`flex justify-between items-center cursor-pointer px-2 py-1.5 rounded transition
+                  ${hoveredCat === cat.id
+                    ? 'text-red-500'
+                    : 'hover:text-red-500'
+                  }`}
+              >
+                <span>{cat.name}</span>
+                {cat.subcategories?.length > 0 && (
+                  <span className="text-xs text-gray-400">›</span>
+                )}
+              </div>
+
+              {/* Dropdown */}
+              {cat.subcategories?.length > 0 && hoveredCat === cat.id && (
+                <div className="absolute left-full top-0 ml-1 w-48 bg-white border border-gray-200 rounded-md shadow-xl z-50 py-2">
+                  {cat.subcategories.map(sub => (
+                    <div
+                      key={sub.id}
+                      onClick={() => goToCategory(sub.name)}
+                      className="px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-500 cursor-pointer transition"
+                    >
+                      {sub.name}
+                    </div>
+                  ))}
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -45,11 +90,9 @@ export default function Hero() {
         </div>
         <img
           src={slide.image}
-          alt="hero product"
+          alt="hero"
           className="h-48 md:h-56 object-contain z-10"
         />
-
-        {/* Dots */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
           {slides.map((_, i) => (
             <button

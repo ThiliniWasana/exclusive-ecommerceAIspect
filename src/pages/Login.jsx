@@ -1,27 +1,33 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import toast from 'react-hot-toast'
 
 export default function Login() {
-  const [email, setEmail] = useState('')
+  const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
-  const navigate = useNavigate()
+  const [loading,  setLoading]  = useState(false)
   const { login } = useAuth()
+  const navigate  = useNavigate()
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault()
+
     if (!email || !password) {
-      setError('Please fill in all fields')
+      toast.error('Please fill in all fields')
       return
     }
-    if (!email.includes('@')) {
-      setError('Please enter a valid email')
-      return
+
+    setLoading(true)
+    try {
+      await login(email, password)
+      toast.success('Welcome back!')
+      navigate('/')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Login failed')
+    } finally {
+      setLoading(false)
     }
-    // Save user and redirect
-    login({ name: email.split('@')[0], email })
-    navigate('/')
   }
 
   return (
@@ -43,37 +49,34 @@ export default function Login() {
             <h2 className="text-3xl font-medium mb-2">Log in to Exclusive</h2>
             <p className="text-gray-500 mb-8">Enter your details below</p>
 
-            {error && (
-              <div className="bg-red-50 text-red-500 text-sm px-4 py-3 rounded mb-4 border border-red-200">
-                {error}
-              </div>
-            )}
-
             <form onSubmit={handleLogin} className="flex flex-col gap-6">
               <div className="border-b border-gray-300 focus-within:border-black transition">
                 <input
                   type="email"
                   placeholder="Email"
                   value={email}
-                  onChange={e => { setEmail(e.target.value); setError('') }}
+                  onChange={e => setEmail(e.target.value)}
                   className="w-full outline-none py-2 text-sm bg-transparent"
                 />
               </div>
+
               <div className="border-b border-gray-300 focus-within:border-black transition">
                 <input
                   type="password"
                   placeholder="Password"
                   value={password}
-                  onChange={e => { setPassword(e.target.value); setError('') }}
+                  onChange={e => setPassword(e.target.value)}
                   className="w-full outline-none py-2 text-sm bg-transparent"
                 />
               </div>
+
               <div className="flex items-center justify-between mt-2">
                 <button
                   type="submit"
-                  className="bg-red-500 text-white px-10 py-3 rounded hover:bg-red-600 transition text-sm"
+                  disabled={loading}
+                  className="bg-red-500 text-white px-10 py-3 rounded hover:bg-red-600 transition text-sm disabled:opacity-60"
                 >
-                  Log In
+                  {loading ? 'Logging in...' : 'Log In'}
                 </button>
                 <Link to="/forgot-password" className="text-red-500 text-sm hover:underline">
                   Forget Password?

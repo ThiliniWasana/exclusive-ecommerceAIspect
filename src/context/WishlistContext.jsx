@@ -1,30 +1,70 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
+import {
+  getWishlist,
+  addToWishlistAPI,
+  removeFromWishlistAPI
+} from '../services/wishlistService'
+import { useAuth } from './AuthContext'
+import toast from 'react-hot-toast'
 
 const WishlistContext = createContext()
 
 export function WishlistProvider({ children }) {
   const [wishlist, setWishlist] = useState([])
+  const [loading,  setLoading]  = useState(false)
+  const { user } = useAuth()
 
-  const addToWishlist = (product) => {
-    setWishlist(prev => {
-      // Check by exact id match
-      const exists = prev.some(item => item.id === product.id)
-      if (exists) return prev
-      return [...prev, product]
-    })
+  // Load wishlist when user logs in
+  useEffect(() => {
+    if (user) {
+      fetchWishlist()
+    } else {
+      setWishlist([])
+    }
+  }, [user])
+
+  const fetchWishlist = async () => {
+    try {
+      setLoading(true)
+      const data = await getWishlist()
+      setWishlist(data)
+    } catch (err) {
+      console.error('Failed to fetch wishlist:', err)
+    } finally {
+      setLoading(false)
+    }
   }
 
-  const removeFromWishlist = (productId) => {
-    setWishlist(prev => prev.filter(item => item.id !== productId))
+  const addToWishlist = async (product) => {
+    if (!user) {
+      toast.error('Please login to add items to wishlist')
+      return
+    }
+    try {
+      await addToWishlistAPI(product.id)
+      await fetchWishlist()
+    } catch (err) {
+      toast.error('Failed to add to wishlist')
+    }
+  }
+
+  const removeFromWishlist = async (productId) => {
+    try {
+      await removeFromWishlistAPI(productId)
+      await fetchWishlist()
+    } catch (err) {
+      toast.error('Failed to remove from wishlist')
+    }
   }
 
   const isWishlisted = (productId) => {
-    // Must be strict equality match
-    return wishlist.some(item => item.id === productId)
+    return wishlist.some(item => Number(item.product_id) === Number(productId))
   }
 
   return (
-    <WishlistContext.Provider value={{ wishlist, addToWishlist, removeFromWishlist, isWishlisted }}>
+    <WishlistContext.Provider value={{
+      wishlist, loading, addToWishlist, removeFromWishlist, isWishlisted, fetchWishlist
+    }}>
       {children}
     </WishlistContext.Provider>
   )

@@ -12,6 +12,9 @@ import Wishlist from './pages/Wishlist'
 import Products from './pages/Products'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import ProductDetail from './pages/ProductDetail'
 
 function HomePage() {
   return (
@@ -39,6 +42,9 @@ export default function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/cart"     element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/product/:id" element={<ProductDetail />} />
       </Routes>
       <Footer />
     </BrowserRouter>

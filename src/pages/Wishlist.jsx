@@ -1,74 +1,73 @@
-import { useWishlist } from "../context/WishlistContext";
-import { AiFillStar } from "react-icons/ai";
-import { FiTrash2 } from "react-icons/fi";
-import { Link } from "react-router-dom";
-
-const JUST_FOR_YOU = [
-  {
-    id: 100,
-    name: "ASUS FHD Gaming Laptop",
-    price: 700,
-    oldPrice: 1160,
-    rating: 5,
-    reviews: 65,
-    badge: "NEW",
-    image: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=300",
-  },
-  {
-    id: 101,
-    name: "IPS LCD Gaming Monitor",
-    price: 370,
-    oldPrice: 400,
-    rating: 4,
-    reviews: 44,
-    badge: "-35%",
-    image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=300",
-  },
-  {
-    id: 102,
-    name: "HAVIT HV-G92 Gamepad",
-    price: 560,
-    oldPrice: null,
-    rating: 5,
-    reviews: 75,
-    badge: "-40%",
-    image: "https://images.unsplash.com/photo-1593118247619-e2d6f056869e?w=300",
-  },
-  {
-    id: 103,
-    name: "AK-900 Wired Keyboard",
-    price: 200,
-    oldPrice: 830,
-    rating: 4,
-    reviews: 44,
-    badge: "-40%",
-    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=300",
-  },
-];
+import { useWishlist } from '../context/WishlistContext'
+import { useAuth } from '../context/AuthContext'
+import { useCart } from '../context/CartContext'
+import { AiFillStar } from 'react-icons/ai'
+import { FiTrash2 } from 'react-icons/fi'
+import { Link, useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 
 export default function Wishlist() {
-  const { wishlist, removeFromWishlist, addToWishlist, isWishlisted } =
-    useWishlist();
+  const { wishlist, removeFromWishlist, loading } = useWishlist()
+  const { addToCart } = useCart()
+  const { user }      = useAuth()
+  const navigate      = useNavigate()
+
+  // Not logged in
+  if (!user) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-20 text-center">
+        <p className="text-xl text-gray-400 mb-4">Please login to view your wishlist</p>
+        <Link
+          to="/login"
+          className="bg-red-500 text-white px-8 py-3 rounded hover:bg-red-600 transition text-sm"
+        >
+          Login
+        </Link>
+      </div>
+    )
+  }
+
+  // Loading
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto px-6 py-20 text-center">
+        <p className="text-gray-400 text-lg">Loading wishlist...</p>
+      </div>
+    )
+  }
+
+  const handleMoveAllToBag = async () => {
+    for (const item of wishlist) {
+      await addToCart({ id: item.product_id, ...item })
+    }
+    toast.success('All items moved to cart!')
+    navigate('/cart')
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-10">
+
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
-        <h2 className="text-lg font-medium">Wishlist ({wishlist.length})</h2>
-        <button
-          className="border border-gray-300 px-6 py-2 text-sm rounded hover:bg-gray-50 transition"
-          onClick={() => alert("Move All To Bag coming soon!")}
-        >
-          Move All To Bag
-        </button>
+        <h2 className="text-lg font-medium">
+          Wishlist ({wishlist.length})
+        </h2>
+        {wishlist.length > 0 && (
+          <button
+            onClick={handleMoveAllToBag}
+            className="border border-gray-300 px-6 py-2 text-sm rounded hover:bg-gray-50 transition"
+          >
+            Move All To Bag
+          </button>
+        )}
       </div>
 
-      {/* Wishlist items */}
+      {/* Empty state */}
       {wishlist.length === 0 ? (
         <div className="text-center py-20 text-gray-400">
           <p className="text-lg mb-4">Your wishlist is empty</p>
           <Link
-            to="/"
+            to="/products"
             className="bg-red-500 text-white px-8 py-3 rounded hover:bg-red-600 transition text-sm"
           >
             Continue Shopping
@@ -76,81 +75,69 @@ export default function Wishlist() {
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
-          {wishlist.map((product) => (
+          {wishlist.map(item => (
             <WishlistCard
-              key={product.id}
-              product={product}
-              onRemove={() => removeFromWishlist(product.id)}
+              key={item.id}
+              item={item}
+              onRemove={() => removeFromWishlist(item.product_id)}
+              onAddToCart={() => {
+                addToCart({ id: item.product_id, ...item })
+                toast.success(`${item.name} added to cart! 🛒`)
+              }}
             />
           ))}
         </div>
       )}
 
-      {/* Just For You */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-4 h-8 bg-red-500 rounded-sm inline-block" />
-            <span className="text-red-500 text-sm font-semibold">
-              Just For You
-            </span>
-          </div>
+      {/* Just For You section */}
+      <div className="flex items-center justify-between mb-6 mt-4">
+        <div className="flex items-center gap-2">
+          <span className="w-4 h-8 bg-red-500 rounded-sm inline-block" />
+          <span className="text-red-500 text-sm font-semibold">Just For You</span>
         </div>
-        <button className="border border-gray-300 px-6 py-2 text-sm rounded hover:bg-gray-50 transition">
+        <button
+          onClick={() => navigate('/products')}
+          className="border border-gray-300 px-6 py-2 text-sm rounded hover:bg-gray-50 transition"
+        >
           See All
         </button>
       </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        {JUST_FOR_YOU.map((product) => (
-          <WishlistCard
-            key={product.id}
-            product={product}
-            onRemove={() => removeFromWishlist(product.id)}
-            showAdd={!isWishlisted(product.id)}
-            onAdd={() => addToWishlist(product)}
-          />
-        ))}
-      </div>
     </div>
-  );
+  )
 }
 
-function WishlistCard({ product, onRemove, showAdd, onAdd }) {
-  const { isWishlisted } = useWishlist();
-  const wishlisted = isWishlisted(product.id);
-
+function WishlistCard({ item, onRemove, onAddToCart }) {
   return (
     <div className="group relative w-full">
       <div className="relative bg-gray-100 rounded-md overflow-hidden h-52 flex items-center justify-center">
+
         {/* Badge */}
-        {product.badge && (
-          <span
-            className={`absolute top-2 left-2 text-white text-xs px-2 py-1 rounded
-            ${product.badge === "NEW" ? "bg-green-500" : "bg-red-500"}`}
-          >
-            {product.badge}
+        {item.badge && (
+          <span className={`absolute top-2 left-2 text-white text-xs px-2 py-1 rounded
+            ${item.badge === 'NEW' ? 'bg-green-500' : 'bg-red-500'}`}>
+            {item.badge}
           </span>
         )}
 
         <img
-          src={product.image}
-          alt={product.name}
+          src={item.image}
+          alt={item.name}
           className="h-36 object-contain"
         />
 
-        {/* Delete / Add icon */}
+        {/* Delete button */}
         <button
-          onClick={wishlisted ? onRemove : onAdd}
-          className="absolute top-2 right-2 bg-white rounded-full p-1.5 shadow hover:scale-110 transition"
+          onClick={onRemove}
+          className="absolute top-2 right-2 bg-white rounded-full p-1.5 shadow hover:scale-110 transition z-10"
         >
-          <FiTrash2 className={wishlisted ? "text-red-500" : "text-gray-400"} />
+          <FiTrash2 className="text-red-500" size={15} />
         </button>
 
-        {/* Add to Cart */}
+        {/* Add to cart on hover */}
         <button
+          onClick={onAddToCart}
           className="absolute bottom-0 left-0 right-0 bg-black text-white text-sm py-2
-          opacity-0 group-hover:opacity-100 transition"
+            opacity-0 group-hover:opacity-100 transition z-10 hover:bg-red-500"
         >
           Add To Cart
         </button>
@@ -158,32 +145,24 @@ function WishlistCard({ product, onRemove, showAdd, onAdd }) {
 
       {/* Info */}
       <div className="mt-3">
-        <p className="text-sm font-medium truncate">{product.name}</p>
+        <p className="text-sm font-medium truncate">{item.name}</p>
         <div className="flex items-center gap-2 mt-1">
-          <span className="text-red-500 font-semibold text-sm">
-            ${product.price}
-          </span>
-          {product.oldPrice && (
-            <span className="text-gray-400 line-through text-sm">
-              ${product.oldPrice}
-            </span>
+          <span className="text-red-500 font-semibold text-sm">${item.price}</span>
+          {item.oldPrice && (
+            <span className="text-gray-400 line-through text-sm">${item.oldPrice}</span>
           )}
         </div>
         <div className="flex items-center gap-1 mt-1">
           {[...Array(5)].map((_, i) => (
             <AiFillStar
               key={i}
-              className={
-                i < product.rating ? "text-yellow-400" : "text-gray-300"
-              }
+              className={i < item.rating ? 'text-yellow-400' : 'text-gray-300'}
               size={13}
             />
           ))}
-          <span className="text-gray-400 text-xs ml-1">
-            ({product.reviews})
-          </span>
+          <span className="text-gray-400 text-xs ml-1">({item.reviews})</span>
         </div>
       </div>
     </div>
-  );
+  )
 }

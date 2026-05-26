@@ -82,13 +82,17 @@ export default function Navbar() {
                 About
               </Link>
             </li>
-            {!user && (
-              <li>
+            <li>
+              {user ? (
+                <span className="text-gray-500 text-sm">
+                  Hi, {user.name.split(" ")[0]} 👋
+                </span>
+              ) : (
                 <Link to="/signup" className="hover:underline">
                   Sign Up
                 </Link>
-              </li>
-            )}
+              )}
+            </li>
           </ul>
 
           {/* Right icons */}
@@ -209,13 +213,17 @@ export default function Navbar() {
                 About
               </Link>
             </li>
-            {!user && (
-              <li>
+            <li>
+              {user ? (
+                <span className="text-gray-500">
+                  Hi, {user.name.split(" ")[0]} 👋
+                </span>
+              ) : (
                 <Link to="/signup" onClick={() => setMenuOpen(false)}>
                   Sign Up
                 </Link>
-              </li>
-            )}
+              )}
+            </li>
             {user && (
               <li>
                 <button onClick={handleLogout} className="text-red-500">
